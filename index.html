@@ -190,11 +190,12 @@
     const m = Math.floor(diff / 60);
     const s = diff - m * 60;
     setNum(els.d, d); setNum(els.h, h); setNum(els.m, m); setNum(els.s, s);
-    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true }).formatToParts(new Date());
+    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
     const get = t => (parts.find(p => p.type === t) || {}).value || '';
-    const hh = parseInt(get('hour'), 10);
+    const hh = parseInt(get('hour'), 10) % 24;
     const dayPart = hh >= 5 && hh < 12 ? 'সকাল' : hh >= 12 && hh < 16 ? 'দুপুর' : hh >= 16 && hh < 18 ? 'বিকেল' : hh >= 18 && hh < 20 ? 'সন্ধ্যা' : 'রাত';
-    const timeStr = dayPart + ' ' + bn(get('hour')) + ':' + bn(get('minute').padStart(2, '0')) + ':' + bn(get('second').padStart(2, '0'));
+    const h12 = hh % 12 === 0 ? 12 : hh % 12;
+    const timeStr = dayPart + ' ' + bn(h12) + ':' + bn(get('minute').padStart(2, '0')) + ':' + bn(get('second').padStart(2, '0'));
     document.getElementById('updated').textContent = 'সর্বশেষ আপডেট: ' + timeStr;
   }
   tick();
